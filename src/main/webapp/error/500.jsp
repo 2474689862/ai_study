@@ -10,7 +10,7 @@
         .box { text-align: center; }
         h1 { font-size: 64px; margin: 0; color: #e06c75; }
         p { color: #666; }
-        a { color: #6c7ae0; text-decoration: none; }
+        a { color: #2563eb; text-decoration: none; }
     </style>
 </head>
 <body>

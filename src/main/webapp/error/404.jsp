@@ -8,9 +8,9 @@
         body { margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center;
                font-family: "Microsoft YaHei", sans-serif; background: #f5f7fb; color: #333; }
         .box { text-align: center; }
-        h1 { font-size: 64px; margin: 0; color: #6c7ae0; }
+        h1 { font-size: 64px; margin: 0; color: #2563eb; }
         p { color: #666; }
-        a { color: #6c7ae0; text-decoration: none; }
+        a { color: #2563eb; text-decoration: none; }
     </style>
 </head>
 <body>
