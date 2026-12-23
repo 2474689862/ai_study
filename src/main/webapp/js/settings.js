@@ -261,16 +261,15 @@
   }
 
   function fillVendors(selected) {
-    var sel = $('vendor');
-    sel.innerHTML = state.vendors.map(function (v) {
-      var tag = v.level === 'best' ? '最佳适配' : (v.level === 'limited' ? '功能受限' : '未适配');
-      return '<option value="' + v.id + '">' + escapeHtml(v.name) + '（' + tag + '）</option>';
-    }).join('');
-    sel.value = selected || 'deepseek';
+    fillVendorSelect('vendor', selected);
   }
 
   function fillVisionVendors(selected) {
-    var sel = $('vision-vendor');
+    fillVendorSelect('vision-vendor', selected);
+  }
+
+  function fillVendorSelect(id, selected) {
+    var sel = $(id);
     sel.innerHTML = state.vendors.map(function (v) {
       var tag = v.level === 'best' ? '最佳适配' : (v.level === 'limited' ? '功能受限' : '未适配');
       return '<option value="' + v.id + '">' + escapeHtml(v.name) + '（' + tag + '）</option>';

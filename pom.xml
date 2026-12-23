@@ -64,6 +64,13 @@
             <groupId>io.github.mymonstercat</groupId>
             <artifactId>rapidocr-onnx-platform</artifactId>
             <version>0.0.7</version>
+            <exclusions>
+                <!-- 模型包内含 PP-OCRv3 与 v4 两套模型，本项目只用 v4；下方 unpack 只取 v4 所需文件 -->
+                <exclusion>
+                    <groupId>io.github.mymonstercat</groupId>
+                    <artifactId>rapidocr-onnx-models</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- Servlet API（Tomcat 9 容器提供，JavaEE 8 / javax 命名空间） -->
@@ -94,6 +101,32 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
                 <version>3.4.0</version>
+            </plugin>
+            <!-- 只解包 PP-OCRv4 所需的模型与加载器到 WEB-INF/classes，剔掉未使用的 PP-OCRv3 模型（约省 13MB） -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.6.1</version>
+                <executions>
+                    <execution>
+                        <id>unpack-ocr-models</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>unpack</goal>
+                        </goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>io.github.mymonstercat</groupId>
+                                    <artifactId>rapidocr-onnx-models</artifactId>
+                                    <version>1.2.2</version>
+                                    <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                                    <includes>models/ch_PP-OCRv4_det_infer.onnx,models/ch_PP-OCRv4_rec_infer.onnx,models/ch_ppocr_mobile_v2.0_cls_infer.onnx,models/ppocr_keys_v1.txt,io/github/mymonstercat/OnnxModelsLoader.class</includes>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <!-- 部署：mvn package 后将 target/ai-study.war 拷入 Tomcat 9 的 webapps/ -->
         </plugins>

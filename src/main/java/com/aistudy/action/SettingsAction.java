@@ -15,7 +15,6 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -92,7 +91,6 @@ public class SettingsAction extends BaseAction {
             out.put("visionOllamaModelReady", AiService.modelReadyAt(AiConfig.visionOllamaBaseUrl(), AiConfig.visionOllamaModel()));
             out.put("visionCloudVendor", AiConfig.visionCloudVendor());
             out.put("visionCloudVendorLabel", AiConfig.visionCloudVendorLabel());
-            out.put("visionVendors", AiConfig.cloudVendors());
             out.put("visionCloudBaseUrl", AiConfig.visionCloudBaseUrl());
             out.put("visionCloudModel", AiConfig.visionCloudModel());
             out.put("visionCloudApiKeyMasked", AppSettings.masked("ai.vision.cloud.apiKey"));
@@ -103,8 +101,10 @@ public class SettingsAction extends BaseAction {
             out.put("preprocess", AiConfig.imagePreprocess());
             out.put("ocrMaxSideLen", AiConfig.ocrMaxSideLen());
             out.put("ocrDoAngle", AiConfig.ocrDoAngle());
-            out.put("localOcrAvailable", com.aistudy.ai.RapidOcrEngine.isAvailable());
-            out.put("localOcrReason", com.aistudy.ai.RapidOcrEngine.unavailableReason());
+            // 只做轻量探测，避免打开设置页就加载 ONNX 引擎与模型
+            boolean localOcrProvisioned = com.aistudy.ai.RapidOcrEngine.isProvisioned();
+            out.put("localOcrAvailable", localOcrProvisioned);
+            out.put("localOcrReason", localOcrProvisioned ? "" : com.aistudy.ai.RapidOcrEngine.provisionProblem());
             out.put("visionMaxTokens", AiConfig.visionMaxTokens());
             out.put("visionNumCtx", AiConfig.visionNumCtx());
             out.put("visionTemperature", AiConfig.visionTemperature());

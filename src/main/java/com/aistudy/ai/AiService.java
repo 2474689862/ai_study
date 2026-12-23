@@ -186,7 +186,7 @@ public class AiService {
      * <ul>
      *   <li>ollama：本机 Ollama 原生 /api/chat（images 传 base64）</li>
      *   <li>cloud：OpenAI 兼容 /chat/completions（content blocks + image_url）</li>
-     *   <li>local-ocr：本地 OCR（阶段 6 接入，目前返回不可用）</li>
+     *   <li>local-ocr：本地 OCR（RapidOCR 只提取题目文字）</li>
      *   <li>off：识图已关闭</li>
      * </ul>
      * 视觉链路与文字链路完全独立，不继承文字链路的云端 Key / 模型。

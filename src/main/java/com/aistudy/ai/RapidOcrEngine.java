@@ -34,6 +34,48 @@ public final class RapidOcrEngine {
         return unavailableReason;
     }
 
+    /**
+     * 轻量探测：不初始化 ONNX 引擎，只检查依赖类与 PP-OCRv4 模型资源是否存在。
+     * 用于设置页等只需展示状态、不应触发模型加载的场景。
+     */
+    public static boolean isProvisioned() {
+        if (initialized) {
+            return engine != null;
+        }
+        return missingProvision() == null;
+    }
+
+    /** 轻量探测的问题说明；可用时返回空字符串，不触发引擎初始化 */
+    public static String provisionProblem() {
+        if (initialized) {
+            return engine != null ? "" : unavailableReason;
+        }
+        String missing = missingProvision();
+        return missing == null ? "" : missing;
+    }
+
+    private static String missingProvision() {
+        try {
+            ClassLoader cl = RapidOcrEngine.class.getClassLoader();
+            Class.forName("io.github.mymonstercat.ocr.InferenceEngine", false, cl);
+            Class.forName("io.github.mymonstercat.OnnxModelsLoader", false, cl);
+            String[] resources = {
+                    "models/ch_PP-OCRv4_det_infer.onnx",
+                    "models/ch_PP-OCRv4_rec_infer.onnx",
+                    "models/ch_ppocr_mobile_v2.0_cls_infer.onnx",
+                    "models/ppocr_keys_v1.txt"
+            };
+            for (String path : resources) {
+                if (cl.getResource(path) == null) {
+                    return "缺少本地 OCR 模型文件：" + path;
+                }
+            }
+            return null;
+        } catch (Throwable e) {
+            return "缺少本地 OCR 运行库：" + (e.getMessage() == null ? e.toString() : e.getMessage());
+        }
+    }
+
     private static void ensureInit() {
         if (initialized) {
             return;

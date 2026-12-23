@@ -18,7 +18,7 @@ import java.util.Properties;
  * <p>优先级：环境变量 &gt; 设置页写入的 t_setting &gt; ai.properties &gt; 代码默认值。
  * provider=auto 时按「云端 Key → 本机 Ollama → 本地规则」的顺序自动选择。</p>
  * <p>文字链路（ai.provider / ai.cloud.* / ai.ollama.*）与视觉链路（ai.vision.*）分开配置：
- * 视觉链路支持本机 Ollama、独立云端视觉 API、本地 OCR（预留）与关闭四种模式，
+ * 视觉链路支持本机 Ollama、独立云端视觉 API、本地 OCR 与关闭四种模式，
  * 未配置时不会自动继承文字链路的云端 Key / 模型。</p>
  */
 public final class AiConfig {
@@ -504,22 +504,6 @@ public final class AiConfig {
             return "RapidOCR (PP-OCRv4)";
         }
         return "off";
-    }
-
-    /** 视觉任务使用的 Base URL */
-    public static String visionBaseUrl(String visionMode) {
-        if ("cloud".equals(visionMode)) {
-            return visionCloudBaseUrl();
-        }
-        if ("ollama".equals(visionMode)) {
-            return visionOllamaBaseUrl();
-        }
-        return "";
-    }
-
-    /** 视觉任务使用的 API Key（仅云端视觉需要） */
-    public static String visionApiKey(String visionMode) {
-        return "cloud".equals(visionMode) ? visionCloudApiKey() : "";
     }
 
     public static String baseUrl(String provider) {
