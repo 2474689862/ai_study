@@ -1,6 +1,16 @@
 -- 学科与知识点/题型分类初始化（幂等脚本，可重复执行）
 -- 数学/语文/英语/物理/化学沿用原有分类，本次补齐生物、政治、历史、地理四科，
 -- 并补充各科常见题型（七选五、短文改错、实验探究、工业流程、史料分析、地理图表等）。
+--
+-- 幂等实现说明：
+--  1. 本脚本全部使用 INSERT ... SELECT ... WHERE NOT EXISTS 按「名称」判重，
+--     重复执行只补缺失项，不会产生重复数据，也不会改动用户已有分类；
+--  2. 不使用 INSERT IGNORE / ON DUPLICATE KEY UPDATE：t_subject.code 有唯一约束，
+--     IGNORE 会把编码冲突静默吞掉，掩盖真实的脏数据问题；
+--  3. AI 自动归档会按随机编码新建学科，可能与本脚本的同名学科重复，
+--     这类同名学科由 AppInitListener.mergeDuplicateSubjects() 在 Java 侧合并
+--     （保留被题目引用最多、id 最小的一条，其余分类与题目改挂后删除），
+--     执行顺序为 mergeDuplicateSubjects() → 本脚本，因此不需要在 SQL 里处理。
 
 -- 学科按名称判重：AI 自动归档时可能已按随机编码建过同名学科，避免出现两个「生物」
 INSERT INTO t_subject (name, code, sort_no)

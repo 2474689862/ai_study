@@ -97,10 +97,16 @@ CREATE TABLE IF NOT EXISTS t_ai_log (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI 调用日志';
 
 -- 全局设置：设置页写入的覆盖项，优先于 ai.properties；为空表示沿用配置文件
--- 敏感值（如云端 API Key）以 enc:v1: 前缀的 AES-GCM 密文存储
+-- 写入方：SettingsAction → AppSettings.save()，落库后刷新内存缓存供 AiConfig 读取
+-- 加密约定（敏感项，如云端 API Key / AnySearch Key）：
+--   1. 由 CryptoUtil 以 AES/GCM 加密，密文形如 enc:v1:base64(iv + 密文)；
+--   2. 密钥由环境变量 APP_SECRET 派生，未设置时回落到代码内演示密钥；
+--   3. 读取时若密文解密失败（例如更换了 APP_SECRET），按空值处理，
+--      调用方回落到 ai.properties，不会因密文损坏导致启动失败；
+--   4. 本表只存密文，明文仅存在于内存与浏览器输入框，页面回显只显示后四位。
 CREATE TABLE IF NOT EXISTS t_setting (
     setting_key   VARCHAR(64)  NOT NULL COMMENT '配置键，与 ai.properties 同名',
-    setting_value TEXT         COMMENT '配置值，敏感项为密文',
+    setting_value TEXT         COMMENT '配置值；敏感项为 enc:v1: 前缀的 AES-GCM 密文，非敏感项为明文',
     updated_by    BIGINT       DEFAULT NULL COMMENT '最后修改人',
     updated_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (setting_key)
