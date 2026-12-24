@@ -42,6 +42,8 @@ public class AppInitListener implements ServletContextListener {
             mergeDuplicateSubjects();
             runScript("db/seed.sql");
             createDemoUsers();
+            // 演示错题依赖 student 账号与学科分类，必须放在两者之后执行
+            runScript("db/demo.sql");
             ensureUploadDir(sce);
             System.out.println("[AI-Study] 数据库初始化完成，演示账号：student / 123456");
         } catch (Exception e) {
